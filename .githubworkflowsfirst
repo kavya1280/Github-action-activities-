@@ -1,0 +1,68 @@
+
+name: AURELLE - Website CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-website:
+    name: Validate AURELLE Website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check required files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f app.js
+          test -f products.js
+          test -d images
+          echo "All required files are present."
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check app.js
+          node --check products.js
+          echo "JavaScript syntax is valid."
+
+      - name: Validate image references
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+
+          const files = ['index.html', 'products.js'];
+          const references = [];
+
+          for (const file of files) {
+            const content = fs.readFileSync(file, 'utf8');
+            const matches = content.match(/images\/[^'"\s)]+/g) || [];
+            references.push(...matches);
+          }
+
+          const missing = [...new Set(references)]
+            .filter(path => !fs.existsSync(path));
+
+          if (missing.length > 0) {
+            console.error('Missing images:', missing);
+            process.exit(1);
+          }
+
+          console.log('All referenced images exist.');
+          EOF
+
+      - name: Pipeline completed
+        run: echo "AURELLE CI Pipeline completed successfully!"
