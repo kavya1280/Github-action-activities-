@@ -1,5 +1,5 @@
 
-name: AURELLE - Website CI Pipeline
+name: AURELLE - CI CD Pipeline
 
 on:
   push:
@@ -10,7 +10,19 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
+
   validate-website:
     name: Validate AURELLE Website
     runs-on: ubuntu-latest
@@ -37,7 +49,6 @@ jobs:
         run: |
           node --check app.js
           node --check products.js
-          echo "JavaScript syntax is valid."
 
       - name: Validate image references
         run: |
@@ -64,5 +75,31 @@ jobs:
           console.log('All referenced images exist.');
           EOF
 
-      - name: Pipeline completed
-        run: echo "AURELLE CI Pipeline completed successfully!"
+      - name: Validation completed
+        run: echo "AURELLE validation successful!"
+
+  deploy-website:
+    name: Deploy to GitHub Pages
+    needs: validate-website
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
