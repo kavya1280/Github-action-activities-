@@ -9,7 +9,7 @@ const PRODUCTS = [
   {
     "id": 1,
     "name": "Ruby Halo Pendant & Earrings",
-    "price": 185000,
+    "price": 195000,
     "image": "images/ruby-set.jpg",
     "focus": "50% 70%",
     "tag": "Ruby · Diamond · 18k gold"
