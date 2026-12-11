@@ -1,0 +1,8 @@
+HOW TO USE
+1. Unzip this folder.
+2. Double-click index.html. It opens in your browser. Done.
+
+Your photos are in the "images" folder.
+To swap a photo: copy the new one into "images" and change its file name in products.js.
+To change a name or price: open products.js in Notepad and edit the text, then save.
+To add a new piece: copy one { ... } block in products.js, give it a new id number, and add a photo.
