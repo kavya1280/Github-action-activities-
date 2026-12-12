@@ -17,7 +17,7 @@ const PRODUCTS = [
   {
     "id": 2,
     "name": "Brilliant Solitaire Ring",
-    "price": 245000,
+    "price": 345000,
     "image": "images/solitaire.jpg",
     "focus": "30% 25%",
     "tag": "Diamond · 18k white gold"
